@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Defect Detection</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 10%, #19365d 0%, transparent 35%),
+                radial-gradient(circle at 90% 80%, #123c60 0%, transparent 35%),
+                linear-gradient(135deg, #071426, #0b1d33, #102943);
+            margin: 0;
+            padding: 35px 20px;
+            color: #eaf3ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 38px;
+            background: rgba(15, 35, 58, 0.92);
+            border: 1px solid rgba(128, 180, 230, 0.18);
+            border-radius: 22px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .top-label {
+            text-align: center;
+            color: #58baff;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            font-size: 34px;
+            margin: 0 0 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a8bfd8;
+            margin-bottom: 38px;
+            font-size: 15px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #dceeff;
+            margin-top: 25px;
+            font-size: 23px;
+        }
+
+        .upload {
+            text-align: center;
+            padding: 42px 20px;
+            border: 2px dashed #347eb4;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #142e4a, #10253d);
+            margin-top: 22px;
+            transition: 0.3s;
+        }
+
+        .upload:hover {
+            border-color: #55baff;
+            box-shadow: 0 0 25px rgba(55, 160, 240, 0.12);
+        }
+
+        .upload p {
+            color: #c2d9ef;
+            font-size: 16px;
+            margin-bottom: 22px;
+        }
+
+        input[type="file"] {
+            padding: 12px;
+            background: #eaf4ff;
+            border: 1px solid #8db8df;
+            border-radius: 9px;
+            max-width: 100%;
+            color: #17304c;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1599ed, #2864d8);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 22px;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 5px 18px rgba(24, 125, 225, 0.25);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #36b5ff, #3479ed);
+            transform: translateY(-3px);
+        }
+
+        .image-preview {
+            display: none;
+            margin-top: 28px;
+            text-align: center;
+        }
+
+        .image-preview h3 { color: #65c3ff; }
+
+        .image-preview img, .result img {
+            max-width: 250px;
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            margin-top: 15px;
+            border-radius: 13px;
+            border: 2px solid #4c9bda;
+            box-shadow: 0 5px 20px #0005;
+        }
+
+        .result {
+            margin-top: 32px;
+            padding: 28px;
+            border-radius: 17px;
+            text-align: center;
+            background: #142c45;
+        }
+
+        .result.defective {
+            background: rgba(125, 34, 47, 0.22);
+            border: 1px solid #e65c69;
+        }
+
+        .result.non-defective {
+            background: rgba(25, 115, 76, 0.20);
+            border: 1px solid #42c98a;
+        }
+
+        .result.unknown {
+            background: rgba(37, 100, 160, 0.20);
+            border: 1px solid #579edb;
+        }
+
+        .result h2 { color: #ffffff; }
+        .result h3 { font-size: 27px; }
+        .result.defective h3 { color: #ff7883; }
+        .result.non-defective h3 { color: #5ce5a1; }
+        .result.unknown h3 { color: #76c2ff; }
+
+        .result p {
+            color: #d8e8f7;
+            font-size: 16px;
+        }
+
+        .severity-box {
+            margin: 22px auto 0;
+            padding: 20px;
+            max-width: 380px;
+            border: 1px solid #42617e;
+            border-radius: 12px;
+            background: #102740;
+        }
+
+        .severity-box label {
+            font-weight: bold;
+            color: #eaf4ff;
+        }
+
+        .severity-box select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px solid #8db8df;
+            border-radius: 9px;
+            background: #eaf4ff;
+            color: #17304c;
+            font-size: 15px;
+        }
+
+        .pdf-button {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 13px 25px;
+            background: linear-gradient(135deg, #13a56b, #08794c);
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .pdf-button:hover { background: #0cbd78; }
+
+        .history-box {
+            margin-top: 38px;
+            padding: 25px;
+            background: #102740;
+            border-radius: 17px;
+            border: 1px solid rgba(128, 180, 230, 0.18);
+            overflow-x: auto;
+        }
+
+        .history-box h2 {
+            color: #eaf4ff;
+            text-align: center;
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0 15px;
+            flex-wrap: wrap;
+        }
+
+        .history-controls input, .history-controls select {
+            flex: 1;
+            min-width: 180px;
+            padding: 13px;
+            border: 1px solid #42617e;
+            border-radius: 9px;
+            font-size: 14px;
+            background: #eaf4ff;
+            color: #17304c;
+        }
+
+        .history-count {
+            color: #a8bfd8;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            background: #142f4b;
+            color: #e6f1fc;
+            min-width: 550px;
+        }
+
+        th, td {
+            border: 1px solid #34516e;
+            padding: 14px;
+            text-align: center;
+        }
+
+        th { background: #1c4770; color: #fff; }
+        tr:hover { background: #1b3b5a; }
+
+        .history-defective {
+            color: #ff8b94;
+            background: rgba(214, 40, 40, 0.15);
+            padding: 6px 10px;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .history-non-defective {
+            color: #69e5a8;
+            background: rgba(22, 131, 59, 0.16);
+            padding: 6px 10px;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .history-unknown { color: #79c7ff; font-weight: bold; }
+
+        .view-button {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #1599ed;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .view-button:hover { background: #3479ed; }
+
+        .dashboard-link {
+            display: block;
+            width: fit-content;
+            margin: 32px auto 0;
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #1599ed, #2864d8);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            color: #829bb5;
+            margin-top: 32px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .container { padding: 20px 15px; }
+            h1 { font-size: 25px; }
+            .subtitle { font-size: 13px; }
+            .upload { padding: 28px 12px; }
+            .history-box { padding: 15px; }
+            th, td { padding: 9px; font-size: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="top-label">AI Powered Quality Inspection</div>
+    <h1>AI-Based Smart Defect Detection</h1>
+
+    <p class="subtitle">
+        Industrial Metal Product Quality Inspection System
+    </p>
+
+    <h2 class="section-title">Upload Product Image</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="upload">
+            <p>Select a metal product image for AI inspection</p>
+
+            <input type="file" name="image" id="imageInput"
+                   accept="image/*" required>
+
+            <div class="image-preview" id="previewBox">
+                <h3>Selected Product Preview</h3>
+                <img id="previewImage" alt="Product Preview">
+            </div>
+
+            <br>
+            <button type="submit">Inspect Product</button>
+        </div>
+    </form>
+
+    {% if result %}
+    {% set normalized_result = result|lower|replace('_', '-')|trim %}
+    {% set result_class = 'defective' if normalized_result == 'defective' else 'non-defective' if normalized_result == 'non-defective' else 'unknown' %}
+
+    <div class="result {{ result_class }}">
+        <h2>Inspection Result</h2>
+        <h3>{{ result }}</h3>
+
+        {% if confidence is not none %}
+        <p>Confidence: <strong>{{ "%.2f"|format(confidence) }}%</strong></p>
+        {% endif %}
+
+        {% if image_url %}
+        <img src="{{ url_for('static', filename=image_url) }}"
+             alt="Inspected product">
+        {% endif %}
+
+        {% if result_class == 'defective' and prediction_id %}
+        <div class="severity-box">
+            <form method="POST"
+                  action="{{ url_for('save_severity', prediction_id=prediction_id) }}">
+
+                <label for="severity">Select Severity Level (Manual)</label>
+
+                <select id="severity" name="severity" required>
+                    <option value="" disabled
+                            {% if not severity %}selected{% endif %}>
+                        Choose severity
+                    </option>
+
+                    {% for level, description in [
+                        ('Low', 'Small scratch or mark'),
+                        ('Medium', 'Dent or surface damage'),
+                        ('High', 'Major crack or structural damage')
+                    ] %}
+                    <option value="{{ level }}"
+                            {% if severity == level %}selected{% endif %}>
+                        {{ level }} - {{ description }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Save Severity</button>
+            </form>
+
+            {% if severity %}
+            <p>Saved Severity: <strong>{{ severity }}</strong></p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if prediction_id %}
+        <br>
+        <a href="{{ url_for('download_report', prediction_id=prediction_id) }}"
+           class="pdf-button">Download PDF Report</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="history-box">
+        <h2>Inspection History</h2>
+
+        <div class="history-controls">
+            <input type="text" id="historySearch"
+                   placeholder="Search inspection result...">
+
+            <select id="historyFilter">
+                <option value="all">All Results</option>
+                <option value="defective">Defective</option>
+                <option value="non-defective">Non-Defective</option>
+            </select>
+        </div>
+
+        <p class="history-count" id="historyCount"></p>
+
+        <table id="historyTable">
+            <thead>
+                <tr>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Severity</th>
+                    <th>Date & Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                {% set history_result = item.result|lower|replace('_', '-')|trim %}
+
+                <tr class="history-row">
+                    <td>
+                        {% if history_result == 'defective' %}
+                        <span class="history-defective">{{ item.result }}</span>
+                        {% elif history_result == 'non-defective' %}
+                        <span class="history-non-defective">{{ item.result }}</span>
+                        {% else %}
+                        <span class="history-unknown">{{ item.result }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.confidence }}%</td>
+
+                    <td>
+                        {% if history_result == 'defective' %}
+                            {{ item.severity or 'Not selected' }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.time }}</td>
+
+                    <td>
+                        <a href="{{ url_for('index', prediction_id=item.id) }}"
+                           class="view-button">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5">No inspections yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p id="noResults"
+           style="display:none; text-align:center; color:#ff7883;">
+            No matching inspection records found.
+        </p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="dashboard-link">
+        Admin Dashboard →
+    </a>
+
+    <div class="footer">
+        AI Smart Defect Detection and Quality Inspection System
+    </div>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById("imageInput");
+    const previewBox = document.getElementById("previewBox");
+    const previewImage = document.getElementById("previewImage");
+    let previewUrl = null;
+
+    imageInput.addEventListener("change", function() {
+        const file = this.files[0];
+
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+        if (file && file.type.startsWith("image/")) {
+            previewUrl = URL.createObjectURL(file);
+            previewImage.src = previewUrl;
+            previewBox.style.display = "block";
+        } else {
+            previewImage.removeAttribute("src");
+            previewBox.style.display = "none";
+        }
+    });
+
+    const historySearch = document.getElementById("historySearch");
+    const historyFilter = document.getElementById("historyFilter");
+    const historyRows = document.querySelectorAll(".history-row");
+    const historyCount = document.getElementById("historyCount");
+    const noResults = document.getElementById("noResults");
+
+    function filterHistory() {
+        const searchText = historySearch.value.toLowerCase().trim();
+        const selectedFilter = historyFilter.value;
+        let visibleCount = 0;
+
+        historyRows.forEach(function(row) {
+            const rowText = row.innerText.toLowerCase();
+
+            const resultText = row.cells[0].innerText.toLowerCase()
+                .replace(/_/g, "-").trim();
+
+            const matchesSearch = rowText.includes(searchText);
+
+            const matchesFilter = selectedFilter === "all" ||
+                resultText === selectedFilter;
+
+            if (matchesSearch && matchesFilter) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        historyCount.innerText =
+            "Showing " + visibleCount + " inspection record(s)";
+
+        noResults.style.display =
+            historyRows.length > 0 && visibleCount === 0 ? "block" : "none";
+    }
+
+    historySearch.addEventListener("input", filterHistory);
+    historyFilter.addEventListener("change", filterHistory);
+
+    filterHistory();
+</script>
+
+</body>
+</html>

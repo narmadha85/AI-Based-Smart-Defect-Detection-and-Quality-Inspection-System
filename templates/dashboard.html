@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - AI Defect Detection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 10%, #19365d 0%, transparent 35%),
+                radial-gradient(circle at 90% 80%, #123c60 0%, transparent 35%),
+                linear-gradient(135deg, #071426, #0b1d33, #102943);
+            margin: 0;
+            padding: 35px 20px;
+            color: #eaf3ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .top-label {
+            text-align: center;
+            color: #58baff;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #ffffff;
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a8bfd8;
+            margin-bottom: 35px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 22px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #173653, #102840);
+            padding: 28px;
+            width: 220px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+            border: 1px solid rgba(128,180,230,0.20);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #3b9cdb;
+        }
+
+        .card h3 {
+            color: #a8bfd8;
+            font-size: 15px;
+        }
+
+        .card h2 {
+            color: #58baff;
+            font-size: 36px;
+            margin-bottom: 0;
+        }
+
+        .chart-section,
+        .table-box,
+        .performance-section {
+            background: rgba(15,35,58,0.92);
+            padding: 30px;
+            margin: 25px 0;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.22);
+            border: 1px solid rgba(128,180,230,0.18);
+        }
+
+        .chart-section h2,
+        .table-box h2,
+        .performance-section h2 {
+            color: #eaf4ff;
+        }
+
+        .pie-chart {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            margin: 25px auto;
+            background: conic-gradient(
+                #f16f7a 0% {{ (defective / total * 100) if total else 0 }}%,
+                #38aaff {{ (defective / total * 100) if total else 0 }}% 100%
+            );
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 5px solid #1a3855;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            color: #dcecff;
+        }
+
+        .red {
+            color: #ff7e89;
+            font-weight: bold;
+        }
+
+        .blue {
+            color: #58baff;
+            font-weight: bold;
+        }
+
+        .performance-cards {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .metric-card {
+            background: linear-gradient(145deg, #173653, #102840);
+            border: 1px solid #345b7b;
+            border-radius: 14px;
+            padding: 22px;
+            width: 210px;
+            transition: 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b9cdb;
+        }
+
+        .metric-card h3 {
+            color: #a8bfd8;
+            font-size: 15px;
+        }
+
+        .metric-card h2 {
+            color: #58baff;
+            font-size: 30px;
+        }
+
+        .note {
+            color: #a8bfd8;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 22px;
+        }
+
+        .matrix {
+            max-width: 500px;
+            margin: 25px auto;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #142f4b;
+            color: #e6f1fc;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #34516e;
+            text-align: center;
+        }
+
+        th {
+            background: #1c4770;
+            color: #ffffff;
+        }
+
+        tr:hover {
+            background: #1b3b5a;
+        }
+
+        .back-link {
+            display: block;
+            width: fit-content;
+            margin: 30px auto;
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #1599ed, #2864d8);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 5px 18px rgba(24,125,225,0.25);
+        }
+
+        .back-link:hover {
+            background: linear-gradient(135deg, #36b5ff, #3479ed);
+            transform: translateY(-3px);
+        }
+
+        .footer {
+            text-align: center;
+            color: #829bb5;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .chart-section,
+            .table-box,
+            .performance-section {
+                padding: 15px;
+            }
+
+            .card {
+                width: 100%;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-label">AI Powered Quality Analytics</div>
+
+    <h1>AI Smart Defect Detection Dashboard</h1>
+
+    <p class="subtitle">
+        Industrial Metal Product Quality Inspection System
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Inspections</h3>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Defective</h3>
+            <h2>{{ defective }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Non-Defective</h3>
+            <h2>{{ non_defective }}</h2>
+        </div>
+
+    </div>
+
+    <div class="chart-section">
+
+        <h2>Inspection Statistics</h2>
+
+        <div class="pie-chart"></div>
+
+        <div class="legend">
+            <span class="red">● Defective</span>
+            <span class="blue">● Non-Defective</span>
+        </div>
+
+    </div>
+
+    <div class="performance-section">
+
+        <h2>AI Model Performance</h2>
+
+        <div class="performance-cards">
+
+            <div class="metric-card">
+                <h3>Model Accuracy</h3>
+                <h2>70%</h2>
+            </div>
+
+            <div class="metric-card">
+                <h3>Defective Precision</h3>
+                <h2>100%</h2>
+            </div>
+
+            <div class="metric-card">
+                <h3>Defective Recall</h3>
+                <h2>40%</h2>
+            </div>
+
+            <div class="metric-card">
+                <h3>Test Images</h3>
+                <h2>10</h2>
+            </div>
+
+        </div>
+
+        <h2 style="margin-top:35px;">Confusion Matrix</h2>
+
+        <div class="matrix">
+
+            <table>
+                <tr>
+                    <th>Actual / Predicted</th>
+                    <th>Defective</th>
+                    <th>Non-Defective</th>
+                </tr>
+
+                <tr>
+                    <th>Defective</th>
+                    <td>2</td>
+                    <td>3</td>
+                </tr>
+
+                <tr>
+                    <th>Non-Defective</th>
+                    <td>0</td>
+                    <td>5</td>
+                </tr>
+            </table>
+
+        </div>
+
+        <p class="note">
+            Preliminary evaluation based on 10 test images.
+            These images were copied from the training dataset.
+            Independent test evaluation is still required.
+        </p>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>Recent Inspection History</h2>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th>Date & Time</th>
+            </tr>
+
+            {% for item in history %}
+
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.result }}</td>
+                <td>{{ item.confidence }}%</td>
+                <td>{{ item.time }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <a href="/" class="back-link">
+        ← Back to Inspection Page
+    </a>
+
+    <div class="footer">
+        AI Smart Defect Detection and Quality Inspection System
+    </div>
+
+</div>
+
+</body>
+</html>
